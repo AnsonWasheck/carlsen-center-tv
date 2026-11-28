@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Carlsen Center TV</title>
+<style>html,body,video{width:100%;height:100%;margin:0;background:white}video{display:block;object-fit:contain;cursor:none}</style>
+<video autoplay muted loop playsinline disablepictureinpicture preload="auto" aria-label="Carlsen Center venture spotlights">
+<source src="spotlight.mp4" type="video/mp4">
+<source src="spotlight.webm" type="video/webm">
+</video>
+<script>
+const video=document.querySelector('video');
+let lock;
+async function resume(){
+  if(document.hidden)return;
+  if(video.paused)await video.play().catch(()=>{});
+  if(!video.paused && (!lock || lock.released) && navigator.wakeLock){
+    try{lock=await navigator.wakeLock.request('screen')}catch{}
+  }
+}
+video.addEventListener('playing',resume);
+video.addEventListener('pause',resume);
+document.addEventListener('visibilitychange',resume);
+window.addEventListener('pageshow',resume);
+video.addEventListener('dblclick',()=>document.documentElement.requestFullscreen().catch(()=>{}));
+setInterval(resume,15000);
+</script></html>
